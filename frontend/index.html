@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa del Café - Prueba CRUD</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="contenedor">
+        <h1>☕ Casa del Café - Catálogo</h1>
+
+        <!-- Formulario para crear productos -->
+        <form id="form-producto">
+            <input type="text" id="titulo" placeholder="Nombre (ej. Café Latte)" required>
+            
+            <select id="categoria" required>
+                <option value="">Selecciona categoría...</option>
+                <option value="bebida">Bebida</option>
+                <option value="postre">Postre</option>
+                <option value="galleta">Galleta</option>
+            </select>
+
+            <input type="number" id="precio" placeholder="Precio (ej. 5000)" required>
+            <button type="submit">Agregar Producto</button>
+        </form>
+
+        <h2>Productos en Base de Datos</h2>
+        <ul id="lista-productos"></ul>
+    </div>
+
+    <!-- Conectamos el JS al final para que el HTML ya esté cargado -->
+    <script src="app.js"></script>
+</body>
+</html>
