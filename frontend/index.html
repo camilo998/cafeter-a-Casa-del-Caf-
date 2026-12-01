@@ -3,33 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Casa del Café - Prueba CRUD</title>
+    <title>Casa del Café — Sistema POS & Gestión</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="contenedor">
-        <h1>☕ Casa del Café - Catálogo</h1>
+    <header class="navbar">
+        <div class="navbar-contenido">
+            <span class="logo">☕ Casa del Café</span>
+            <span class="subtitulo">Sistema Integral de Ventas, Inventario y Operaciones</span>
+        </div>
+    </header>
 
-        <!-- Formulario para crear productos -->
-        <form id="form-producto">
-            <input type="text" id="titulo" placeholder="Nombre (ej. Café Latte)" required>
-            
-            <select id="categoria" required>
-                <option value="">Selecciona categoría...</option>
-                <option value="bebida">Bebida</option>
-                <option value="postre">Postre</option>
-                <option value="galleta">Galleta</option>
-            </select>
+    <main class="contenedor">
+        <!-- FILA SUPERIOR: CATÁLOGO Y PUNTO DE VENTA (POS) -->
+        <div class="grid-principal">
+            <!-- TARJETA 1: CATÁLOGO DE PRODUCTOS -->
+            <section class="tarjeta">
+                <div class="tarjeta-header">
+                    <h2>1. Catálogo de Productos</h2>
+                    <span class="badge-info" id="contador-productos">0 ítems</span>
+                </div>
 
-            <input type="number" id="precio" placeholder="Precio (ej. 5000)" required>
-            <button type="submit">Agregar Producto</button>
-        </form>
+                <form id="form-producto" class="form-grid">
+                    <input type="text" id="titulo" placeholder="Nombre del producto..." required>
+                    <select id="categoria" required>
+                        <option value="bebida">Bebida</option>
+                        <option value="postre">Postre</option>
+                        <option value="galleta">Galleta</option>
+                    </select>
+                    <input type="number" id="precio" placeholder="Precio ($)" min="100" required>
+                    <button type="submit" class="btn-primario">+ Crear</button>
+                </form>
 
-        <h2>Productos en Base de Datos</h2>
-        <ul id="lista-productos"></ul>
-    </div>
+                <div class="lista-scroll">
+                    <ul id="lista-productos" class="lista-limpia"></ul>
+                </div>
+            </section>
 
-    <!-- Conectamos el JS al final para que el HTML ya esté cargado -->
+            <!-- TARJETA 2: PUNTO DE VENTA / CAJA -->
+            <section class="tarjeta tarjeta-destacada">
+                <div class="tarjeta-header">
+                    <h2>2. Punto de Venta & Promociones</h2>
+                    <span class="badge-promo">Reqs 1, 2, 3, 5, 8, 9, 12</span>
+                </div>
+
+                <div class="controles-venta">
+                    <div class="campo">
+                        <label>Cliente</label>
+                        <select id="select-cliente"><option value="">Cliente Ocasional</option></select>
+                    </div>
+                    <div class="campo">
+                        <label>Método de Pago</label>
+                        <select id="metodo-pago">
+                            <option value="efectivo">Efectivo</option>
+                            <option value="tarjeta">Tarjeta</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label>Efectivo Recibido</label>
+                        <input type="number" id="efectivo-recibido" placeholder="Ej. 50000">
+                    </div>
+                    <div class="campo">
+                        <label>Fecha/Hora Pedido</label>
+                        <input type="datetime-local" id="fecha-pedido">
+                    </div>
+                </div>
+
+                <label class="label-seccion">Agregar al pedido (clic rápido):</label>
+                <div id="botones-agregar-carrito" class="grid-botones-productos"></div>
+
+                <div class="caja-carrito">
+                    <div>
+                        <strong>🛒 Pedido actual:</strong>
+                        <p id="texto-carrito" class="texto-tenue">Ningún producto seleccionado</p>
+                    </div>
+                    <div class="acciones-carrito">
+                        <button type="button" onclick="cobrarPedido()" class="btn-exito">Cobrar Pedido</button>
+                        <button type="button" onclick="limpiarCarrito()" class="btn-secundario">Limpiar</button>
+                    </div>
+                </div>
+
+                <!-- Aquí se pinta el recibo bonito en lugar de JSON crudo -->
+                <div id="resultado-venta" class="panel-resultado oculto"></div>
+            </section>
+        </div>
+
+        <!-- FILA MEDIA: MÓDULOS OPERATIVOS -->
+        <h2 class="titulo-division">3. Módulos Operativos y Analítica</h2>
+        <div class="grid-modulos">
+            <!-- REQ 11 -->
+            <section class="tarjeta">
+                <h3>🪑 Asignación de Mesas (Req 11)</h3>
+                <p class="descripcion">Busca mesa libre o junta dos contiguas sin mover clientes.</p>
+                <div class="fila-inline">
+                    <input type="number" id="num-personas" value="7" min="1" max="12">
+                    <button onclick="buscarMesa()" class="btn-primario">Buscar Mesa</button>
+                </div>
+                <div id="res-mesas" class="resultado-texto"></div>
+            </section>
+
+            <!-- REQ 4 -->
+            <section class="tarjeta">
+                <h3>🧾 Cuenta Compartida (Req 4)</h3>
+                <p class="descripcion">División exacta en pesos sin centavos perdidos.</p>
+                <button onclick="probarDivision()" class="btn-primario">Simular $10.000 entre 3 amigos</button>
+                <div id="res-division" class="resultado-texto"></div>
+            </section>
+
+            <!-- REQ 6 -->
+            <section class="tarjeta">
+                <h3>🫘 Inventario Crítico (Req 6)</h3>
+                <p class="descripcion">Calcula qué producto se agota primero según insumos.</p>
+                <button onclick="verInventario()" class="btn-primario">Analizar Insumos</button>
+                <div id="res-inventario" class="lista-resultados"></div>
+            </section>
+
+            <!-- REQ 13 -->
+            <section class="tarjeta">
+                <h3>🏆 Ranking Semanal (Req 13)</h3>
+                <p class="descripcion">Top 3 productos por ingresos (incluye empates en 3ro).</p>
+                <button onclick="verRanking()" class="btn-primario">Ver Top 3 Semanal</button>
+                <div id="res-ranking" class="lista-resultados"></div>
+            </section>
+        </div>
+
+        <!-- FILA INFERIOR: AUDITORÍA DE FACTURAS -->
+        <section class="tarjeta" style="margin-top: 24px;">
+            <div class="tarjeta-header">
+                <h2>4. Historial de Facturas y Auditoría Antifraude (Req 10)</h2>
+                <span class="badge-alerta">Control de Anulaciones</span>
+            </div>
+            <div id="alerta-fraude" class="banner-alerta oculto"></div>
+            <ul id="lista-ventas" class="lista-limpia"></ul>
+        </section>
+    </main>
+
     <script src="app.js"></script>
 </body>
 </html>
