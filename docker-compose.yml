@@ -12,6 +12,7 @@ services:
       MYSQL_USER: cafe_app
       MYSQL_PASSWORD: "1234"
       MYSQL_DATABASE: casa_del_cafe
+      MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
     depends_on:
       db:
         condition: service_healthy
